@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpsForge · Campaign AI Lab (simulated demo)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{--bg:#070B09;--surface:#0E1512;--surface2:#121D18;--surface3:#18261F;--line:#233329;--line2:#2E4236;--text:#E8F0E9;--muted:#9BAFA3;--dim:#6B7F71;--green:#2EE66B;--green-dim:#12361F;--amber:#FFB020;--red:#FF5A5A;--teal:#1FB5A6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;font-size:14px}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{background:#070B09;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(46,230,107,.14)}
+h1,h2,h3,p{margin:0}
+.banner{background:#3A2A0E;color:#FFD27A;border-bottom:1px solid #5A4218;padding:8px 20px;font-size:12px;text-align:center}
+header{position:sticky;top:0;z-index:30;background:rgba(7,11,9,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--green);color:#000;display:grid;place-items:center;font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.chip{font-size:11px;padding:4px 10px;border-radius:99px;border:1px solid var(--line2);background:var(--surface);color:var(--muted)}
+.layout{display:flex;min-height:calc(100vh - 100px)}
+aside{width:250px;flex-shrink:0;padding:20px;border-right:1px solid var(--line)}
+.navbtn{display:flex;gap:10px;align-items:center;width:100%;padding:11px 12px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--muted);text-align:left;font-weight:600}
+.navbtn.on{background:var(--surface3);border-color:var(--green);color:#fff}
+.navbtn .n{color:var(--green);font-size:11px}
+main{flex:1;min-width:0;padding:28px;max-width:1240px;margin:0 auto}
+@media(max-width:900px){.layout{flex-direction:column}aside{width:auto;border-right:0;display:flex;gap:8px;overflow-x:auto;padding:12px}.navbtn{width:auto;white-space:nowrap;margin:0}main{padding:16px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.title{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:20px}
+.title h1{font-size:clamp(26px,4vw,36px);line-height:1.05;letter-spacing:-.02em}
+.title p{color:var(--muted);margin-top:8px;max-width:720px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.06em}
+.pill.green{background:#12361F;color:var(--green);border:1px solid #2A5A3A}
+.pill.amber{background:#3A2A0E;color:var(--amber);border:1px solid #5A4218}
+.pill.red{background:#3A1414;color:var(--red);border:1px solid #5A2222}
+.pill.grey{background:#1A2420;color:var(--muted);border:1px solid #2A3B30}
+.grid2{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
+.grid-brief{display:grid;grid-template-columns:380px 1fr;gap:16px;align-items:start}
+.grid-browser{display:grid;grid-template-columns:1fr 420px;gap:16px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:1000px){.grid2,.grid-brief,.grid-browser,.grid3{grid-template-columns:1fr}}
+.stack>*+*{margin-top:16px}
+.label{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+.btn{background:var(--green);color:#000;font-weight:700;padding:10px 18px;border-radius:12px}
+.btn2{border:1px solid var(--line2);padding:10px 16px;border-radius:12px;font-weight:600}
+.toggle{padding:8px 12px;border-radius:99px;border:1px solid var(--line2);color:var(--muted);font-size:12px;font-weight:600}
+.toggle.on{background:var(--green);color:#000;border-color:var(--green)}
+.sample{display:block;text-align:left;font-size:12px;padding:8px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:var(--muted);margin-top:6px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.item{display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px}
+.item.cur{border-color:var(--green);background:#0E1F15}
+.item.todo{opacity:.45}
+.muted{color:var(--muted)}.dim{color:var(--dim)}.g{color:var(--green)}.r{color:var(--red)}.a{color:var(--amber)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11.5px;line-height:1.6;background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0 0}
+.bar{height:12px;background:#1A2420;border-radius:99px;overflow:hidden;margin:6px 0 12px}.bar div{height:100%;border-radius:99px}
+.answer{background:#0E1F15;border:1px solid #2A5A3A;border-radius:12px;padding:14px;margin-top:14px}
+.verdict{border-radius:12px;padding:14px;margin-top:14px;border:1px solid}
+.log{min-height:118px;max-height:220px;overflow-y:auto;background:rgba(0,0,0,.4);border-radius:12px;padding:12px;margin-top:10px;font-size:12px;line-height:1.6}
+.flow span.node{background:var(--surface3);border:1px solid var(--line);padding:7px 12px;border-radius:99px;font-size:12px}
+.viewport{height:300px;background:#0A100D;position:relative;overflow:hidden}
+.vp-center{height:100%;display:grid;place-items:center;text-align:center;padding:0 24px}
+.cta{background:var(--teal);color:#001a17;font-weight:700;padding:8px 16px;border-radius:99px;font-size:13px;margin-top:12px}
+.scan{position:absolute;left:0;right:0;height:2px;background:var(--green);animation:scan 1.6s ease-in-out infinite alternate}
+@keyframes scan{from{top:6%}to{top:92%}}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green-dim);border:1px solid #2A5A3A;color:#B9FFCE;padding:8px 14px;border-radius:10px;font-size:13px;display:none;z-index:50}
+.arch{display:flex;gap:8px;align-items:center}.arch div{flex:1;background:var(--surface2);border:1px solid var(--line2);border-radius:12px;padding:12px;text-align:center}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:12px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="banner"><b>SIMULATED DEMO.</b> Kestrel Fuel Co. and Kestrel Rewards are fictional. Every score, trace and verdict on this page is scripted sample data, not a measured result.</div>
+<header>
+  <div class="logo">O</div>
+  <div><div style="font-size:12px;font-weight:700;letter-spacing:.14em">OPSFORGE</div><div class="muted" style="font-size:11px">Campaign AI Lab — 3 prototypes, one stack</div></div>
+  <div class="chips" id="chips"></div>
+</header>
+<div class="layout">
+  <aside id="nav"></aside>
+  <main>
+    <div id="view"></div>
+    <footer><span>OPSFORGE · Campaign AI Lab · concept demo for the fictional Kestrel Rewards program</span><span>Human approval required for every live send</span></footer>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- helpers ----------
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2200);}
+async function copy(text,msg='Copied'){
+  try{await navigator.clipboard.writeText(text);toast(msg);}
+  catch{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast(msg);}catch{toast('Select the text to copy');}ta.remove();}
+}
+const pill = (tone,txt) => `<span class="pill ${tone}">● ${esc(txt)}</span>`;
+
+// ---------- data (fictional brand, sample data) ----------
+const STACK = ['Adobe Campaign V8','AJO','AEP','Salesforce','Claude','LangGraph'];
+const DOCS = ['Campaign Guide','QA Checklist','Environment Docs','Offer Rules'];
+const QA = {
+ 'What is the QA gate before send in Campaign V8?': {
+  answer:'No Kestrel Rewards send leaves staging without a two-person gate: the campaign manager runs the proof and seed-list test, then Compliance signs the QA checklist. Only after both approvals does the delivery move from UAT to production, and the approvals are logged on the delivery for audit.',
+  chunks:[
+   {doc:'Campaign Guide',page:'p.4',text:'Every Campaign V8 delivery requires proof approval and a seed-list test before scheduling. The proof must render subject, preheader, CTA and footer exactly as approved.',score:.91,rerank:.96},
+   {doc:'QA Checklist',page:'p.2',text:'QA gate: 1) Proof to seed list 2) Link + personalization check 3) Compliance sign-off. No send without all three boxes checked.',score:.87,rerank:.94},
+   {doc:'Campaign Guide',page:'p.7',text:'Approvals are recorded on the delivery object. The operator who schedules cannot be the person who approved the proof.',score:.82,rerank:.89},
+   {doc:'Environment Docs',page:'p.3',text:'UAT mirrors production targeting. Use the Kestrel Rewards UAT seed list — never a production segment — for proof sends.',score:.76,rerank:.71},
+   {doc:'Offer Rules',page:'p.9',text:'Fuel offers need offer terms, expiry, and participating-store language in the footer before QA sign-off.',score:.71,rerank:.68}]},
+ 'How do we handle personalization fallback if first name is missing?': {
+  answer:'If firstName is empty in AEP, the delivery falls back to “Hi there,” — never a blank or a raw token. The fallback lives in the delivery personalization block and is tested with a no-first-name seed profile before any send.',
+  chunks:[
+   {doc:'Offer Rules',page:'p.4',text:'Member greeting uses firstName from the AEP profile. If missing, use a neutral greeting — do not guess from email or loyalty ID.',score:.84,rerank:.88},
+   {doc:'Campaign Guide',page:'p.11',text:'Personalization: <% if (recipient.firstName) { %>Hi <%= recipient.firstName %>,<% } else { %>Hi there,<% } %>. Test both branches.',score:.93,rerank:.97},
+   {doc:'QA Checklist',page:'p.5',text:'Fallback test: a seed profile with empty firstName must render “Hi there,”. Raw tokens such as {{firstName}} are an automatic FAIL.',score:.89,rerank:.95},
+   {doc:'Environment Docs',page:'p.6',text:'firstName completeness on the Active Members audience is below 100%, so fallback coverage is mandatory.',score:.78,rerank:.73},
+   {doc:'Campaign Guide',page:'p.12',text:'Salesforce Contact.FirstName syncs to AEP nightly. Do not read firstName from Salesforce at send time.',score:.72,rerank:.66}]},
+ 'What is the approval flow for a fuel offer?': {
+  answer:'A fuel offer needs three approvals in order: Campaign Manager (offer terms and dates), Compliance (footer, opt-out, offer terms), then Marketing Lead (final send approval). Each is captured in Campaign V8 before the delivery can be scheduled.',
+  chunks:[
+   {doc:'Offer Rules',page:'p.2',text:'Fuel offer approval chain: Campaign Manager → Compliance → Marketing Lead. No approver may approve their own draft.',score:.92,rerank:.96},
+   {doc:'Campaign Guide',page:'p.15',text:'Set Approver 1 = Campaign Manager, Approver 2 = Compliance, Approver 3 = Marketing Lead on the delivery approval tab.',score:.88,rerank:.93},
+   {doc:'QA Checklist',page:'p.8',text:'Before Compliance approval, attach the offer terms PDF, expiry, and participating-store list to the delivery.',score:.81,rerank:.87},
+   {doc:'Offer Rules',page:'p.6',text:'Discounts over 10¢/L need an extra Finance reviewer. 10¢/L and below follows the standard three-step chain.',score:.75,rerank:.74},
+   {doc:'Environment Docs',page:'p.2',text:'Approvals given in UAT do not carry to production. Re-approve after promotion.',score:.68,rerank:.62}]},
+ 'Which environment is used for UAT?': {
+  answer:'UAT runs in the Campaign V8 staging instance (campaign-uat), connected to the AEP UAT sandbox and the AJO UAT journey. Production segments, production offer codes and real member sends are blocked in UAT.',
+  chunks:[
+   {doc:'Environment Docs',page:'p.1',text:'Environments: DEV (campaign-dev) → UAT (campaign-uat) → PROD (campaign-prod). UAT is the only environment approved for stakeholder proofs.',score:.94,rerank:.97},
+   {doc:'Environment Docs',page:'p.4',text:'UAT connects to the AEP UAT sandbox and AJO UAT. Salesforce sync in UAT uses sandbox contacts only.',score:.89,rerank:.94},
+   {doc:'Campaign Guide',page:'p.19',text:'Promote to PROD only after the UAT proof is approved. Promotion copies delivery, content and targeting — not approvals.',score:.83,rerank:.86},
+   {doc:'QA Checklist',page:'p.1',text:'Confirm the environment banner shows UAT before any proof. A PROD banner during testing is a stop-work event.',score:.77,rerank:.75},
+   {doc:'Offer Rules',page:'p.11',text:'UAT offer codes start with TEST- and never validate at a real pump.',score:.70,rerank:.64}]}
+};
+const QUESTIONS = Object.keys(QA);
+
+const RAG_CODE = `# rag/console.py — sketch of the Campaign Knowledge RAG (not the code behind this demo page)
+import json
+import anthropic
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_chroma import Chroma
+from langchain_voyageai import VoyageAIEmbeddings
+
+splitter = RecursiveCharacterTextSplitter(chunk_size=3000, chunk_overlap=400)  # characters
+docs = splitter.split_documents(load_campaign_docs())   # your loader; keep doc + page in metadata
+store = Chroma.from_documents(docs, VoyageAIEmbeddings(model="voyage-3.5"))
+client = anthropic.Anthropic()
+MODEL = "claude-opus-5-5"
+
+def ask(**kwargs):
+    # Server-side fallback if the model declines; check stop_reason before reading content.
+    msg = client.beta.messages.create(model=MODEL, betas=["server-side-fallback-2026-07-01"],
+                                      fallbacks="default", **kwargs)
+    if msg.stop_reason == "refusal":
+        raise RuntimeError("request declined")
+    return "".join(b.text for b in msg.content if b.type == "text")
+
+def rerank(question, hits, keep=3):
+    listing = "\\n".join(f"[{i}] {h.page_content}" for i, h in enumerate(hits))
+    out = ask(max_tokens=256, output_config={"effort": "low"},
+              messages=[{"role": "user", "content":
+                  f"Question: {question}\\n\\nPassages:\\n{listing}\\n\\n"
+                  f"Reply with only a JSON list of the {keep} most relevant passage numbers, best first."}])
+    return [hits[i] for i in json.loads(out)]
+
+def answer(question):
+    hits = store.similarity_search(question, k=5)
+    top = rerank(question, hits)
+    context = "\\n\\n".join(f"[{h.metadata['doc']} {h.metadata['page']}] {h.page_content}" for h in top)
+    return ask(max_tokens=16000,
+               system="Answer only from the campaign docs provided. Cite sources as [Doc p.N]. "
+                      "If the docs don't cover it, say so.",
+               messages=[{"role": "user", "content": f"{context}\\n\\nQ: {question}"}])
+
+# Eval: run a labeled Q&A set and record Recall@5 before and after rerank().`;
+
+const SAMPLES = [
+ {id:'pass',label:'Sample 1 · PASS',name:'Rewards - 10c Off Fuel',subject:'10¢ off fuel — Kestrel Rewards members only',offer:'10¢/L off fuel, max 40L, Jul 14–20. Members only. Terms in footer.',audience:'AEP: Rewards Active — Fuel Buyers',channel:'Email',verdict:'APPROVE',score:94},
+ {id:'footer',label:'Sample 2 · FAIL — Footer',name:'Rewards - Summer Fuel Bonus',subject:'Summer bonus: extra 5¢ off fuel',offer:'5¢/L bonus fuel offer, Jul 21–27. Members only.',audience:'AEP: Rewards Active — All Members',channel:'Email',verdict:'REJECT',score:61},
+ {id:'token',label:'Sample 3 · FAIL — Token',name:'Rewards - 10c Off Fuel',subject:'Hi {{firstName}}, 10¢ off fuel today',offer:'10¢/L off fuel, max 40L, Jul 14–20. Members only. Terms in footer.',audience:'AEP: Rewards Active — Fuel Buyers',channel:'Push via AJO',verdict:'RETRY → APPROVE',score:88}
+];
+
+const GOALS = [
+ {goal:'Find the Kestrel Rewards offer page, open Unit 1 and verify offer terms',note:'Includes a step-3 failure + retry'},
+ {goal:'Verify the Campaign V8 landing page renders subject line and CTA',note:'Clean pass · 6 steps'},
+ {goal:'Check the AJO journey landing page for broken links',note:'Finds 1 broken link · goal still verified'}
+];
+const TRACES = [
+ [
+  {action:'Search',detail:'Search: “Kestrel Rewards 10c off fuel offer”',status:'PASS',time:'8.2s',view:'search'},
+  {action:'Click result',detail:'Clicked: kestrel.example/rewards — offer page',status:'PASS',time:'4.1s',view:'offer'},
+  {action:'Navigate',detail:'kestrel.example/rewards/10c-off → 404 Page not found',status:'FAIL',time:'6.4s',view:'404'},
+  {action:'Retry — alternative search',detail:'Search: “site:kestrel.example rewards fuel offer terms” → new result',status:'PASS',time:'9.8s',view:'search2'},
+  {action:'Navigate (retry)',detail:'Opened the corrected offer page',status:'PASS',time:'5.0s',view:'landing'},
+  {action:'Scroll / find CTA',detail:'Scrolled to Unit 1 offer card — CTA “Activate Offer” visible',status:'PASS',time:'7.3s',view:'unit1'},
+  {action:'Verify goal',detail:'Offer terms match: 10¢/L, max 40L, Jul 14–20, members only',status:'PASS',time:'11.6s',view:'verified'},
+  {action:'STOP',detail:'Goal verified. Stopping at step 8 of 8.',status:'PASS',time:'0.4s',view:'verified'}],
+ [
+  {action:'Search',detail:'Search: “Kestrel Rewards Campaign V8 landing page”',status:'PASS',time:'7.1s',view:'search'},
+  {action:'Click result',detail:'Clicked: landing page (staging)',status:'PASS',time:'3.8s',view:'landing'},
+  {action:'Navigate',detail:'Landing page loaded — subject line present',status:'PASS',time:'4.9s',view:'landing'},
+  {action:'Scroll / find CTA',detail:'CTA “Claim 10¢ Off” found above the fold',status:'PASS',time:'6.2s',view:'unit1'},
+  {action:'Verify goal',detail:'Subject and CTA match the Campaign V8 proof',status:'PASS',time:'9.4s',view:'verified'},
+  {action:'STOP',detail:'Goal verified. Stopping.',status:'PASS',time:'0.3s',view:'verified'}],
+ [
+  {action:'Search',detail:'Search: “AJO journey Kestrel Rewards landing page”',status:'PASS',time:'6.8s',view:'search'},
+  {action:'Click result',detail:'Clicked: AJO journey landing page',status:'PASS',time:'4.0s',view:'landing'},
+  {action:'Navigate',detail:'AJO landing page loaded',status:'PASS',time:'5.1s',view:'landing'},
+  {action:'Check links',detail:'Checked 6 links — 1 broken: /rewards/old-offer (404)',status:'WARN',time:'12.4s',view:'links'},
+  {action:'Verify goal',detail:'Main CTA and offer terms verified; broken link flagged for fix',status:'PASS',time:'8.7s',view:'verified'},
+  {action:'STOP',detail:'Goal verified with 1 warning. Stopping.',status:'PASS',time:'0.3s',view:'verified'}]
+];
+
+const BULLETS = [
+ 'Prototyped a campaign-knowledge RAG assistant (chunking, vector search, Claude reranking, cited answers) over Campaign V8 / AJO / AEP operating docs, with an evaluation plan built on labeled Q&As and Recall@5.',
+ 'Designed a multi-agent pre-send QA pipeline (Planner → copy, personalization and compliance checkers → Judge → human approval) that flags missing compliance footers, raw personalization tokens and incomplete offer terms before a delivery is scheduled.',
+ 'Designed a goal-driven browser verification agent with an 8-step cap, retry on failed navigation, and an exportable evidence trace for campaign landing-page QA.'
+];
+const READMES = [
+ {title:'/rag — Campaign Knowledge',body:'Corpus • Chunking • Vector store • Claude rerank • Labeled eval set • Recall@5 before/after rerank (fill in measured numbers)'},
+ {title:'/multi-agent — QA pipeline',body:'Planner → Copy & Brand · Personalization & Data · Compliance → Judge → Human approval → Campaign V8 payload'},
+ {title:'/browser-agent — Verification',body:'Goal → Search → Navigate → Scroll / find CTA → Verify → STOP · Max 8 steps · Retry on failure · Trace export'}
+];
+const INTERVIEW = [
+ {q:'What would you expect to break first?',a:'Retrieval mixing rules across environments — e.g. DEV and PROD approval steps landing in one answer. Keeping environment and page in chunk metadata, and reranking, are the first fixes to test.'},
+ {q:'How would you evaluate it?',a:'A labeled set of real operator questions with the correct doc and page. Track Recall@5, answer correctness and latency before and after reranking, and keep a failing-question list so regressions are visible.'},
+ {q:'Why a graph of agents over a single prompt?',a:'One prompt hides which check failed. Separate planner, checkers and judge make each check testable and auditable, and let the judge send one item back for a retry instead of passing it silently.'},
+ {q:'How do you handle a missing first name?',a:'Fall back to “Hi there,” in the delivery and test it with a no-first-name seed profile. A raw token is an automatic fail in the personalization check, and the judge can order one retry with the fallback fix.'},
+ {q:'When should a human still approve?',a:'Always for a live offer send. The pipeline recommends APPROVE / REJECT / RETRY and exports the audit trail; the Marketing Lead approves in Campaign V8 before scheduling.'}
+];
+const PITCH = 'I prototyped three AI workflows on a MarTech stack — a cited-answer RAG over campaign docs, a multi-agent pre-send QA pipeline, and a browser verification agent — using Campaign V8, AJO, AEP and Salesforce for a fictional loyalty program.';
+
+// ---------- state ----------
+const S = {
+ tab:'rag',
+ rag:{docFilter:'All docs',q:QUESTIONS[0],phase:'idle',code:false,how:true},
+ pipe:{sample:'pass',brief:{...SAMPLES[0]},stage:0,log:[],audit:'',running:false,payload:false},
+ br:{goal:GOALS[0].goal,step:0,log:[],running:false,done:false},
+ demo:new Set()
+};
+
+// ---------- nav ----------
+const TABS=[['rag','01','RAG Console'],['pipeline','02','Multi-Agent QA Pipeline'],['browser','03','Browser Agent'],['architecture','04','Architecture'],['resume','05','Resume Kit']];
+$('#chips').innerHTML = STACK.map(s=>`<span class="chip mono">${esc(s)}</span>`).join('');
+function renderNav(){
+ $('#nav').innerHTML = TABS.map(([k,n,l])=>`<button class="navbtn ${S.tab===k?'on':''}" data-tab="${k}"><span class="n mono">${n}</span>${esc(l)}</button>`).join('');
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render();});
+}
+function header(t,sub,p){return `<div class="title"><div><h1>${esc(t)}</h1><p>${esc(sub)}</p></div>${p||''}</div>`;}
+
+// ---------- RAG ----------
+function ragChunks(){
+ const r=S.rag, all=QA[r.q]?.chunks||[];
+ const filtered = r.docFilter==='All docs'?all:all.filter(c=>c.doc===r.docFilter);
+ return r.phase==='done'?[...filtered].sort((a,b)=>b.rerank-a.rerank):filtered;
+}
+function renderRag(){
+ const r=S.rag, known=!!QA[r.q], chunks=ragChunks(), top=chunks.slice(0,3);
+ let trace='';
+ if(r.phase!=='idle'){
+  if(!known){trace=`<div class="card">${pill('amber','NO SAMPLE DATA')}<p class="muted" style="margin-top:10px">This demo only has scripted results for the four sample questions. A real build would run retrieval on any question.</p></div>`;}
+  else{
+   const st=r.phase==='retrieving'?pill('amber','RETRIEVING'):r.phase==='reranking'?pill('amber','RERANKING'):pill('green','COMPLETE');
+   trace=`<div class="card"><div class="row" style="justify-content:space-between"><h3>Retrieval trace</h3>${st}</div>
+   ${chunks.length?chunks.map((c,i)=>`<div class="item"><span class="mono g" style="width:24px">#${i+1}</span><div><b style="font-size:12px">[${esc(c.doc)} ${esc(c.page)}]</b> <span class="mono muted" style="font-size:12px">vector ${c.score.toFixed(2)} → rerank ${(r.phase==='done'?c.rerank:c.score).toFixed(2)}</span><p class="muted" style="margin-top:4px;overflow-wrap:anywhere">${esc(c.text)}</p></div></div>`).join(''):`<p class="muted" style="margin-top:10px">No chunks from “${esc(r.docFilter)}” for this question. Switch the corpus filter to All docs.</p>`}
+   ${r.phase==='done'&&top.length?`<div class="answer"><div class="g" style="font-size:11px;font-weight:700;letter-spacing:.1em">ANSWER · TOP ${top.length} CHUNKS</div><p style="margin-top:8px">${esc(QA[r.q].answer)}</p><p class="mono muted" style="font-size:11px;margin-top:10px">Sources: ${top.map(c=>`[${esc(c.doc)} ${esc(c.page)}]`).join(' · ')}</p></div>`:''}
+   </div>`;
+  }
+ }
+ return header('RAG Console — Campaign Knowledge','Ask the sample corpus. Retrieval, reranking and answers below are scripted to show the flow; the code panel shows how a real build would work.',pill('amber','SIMULATED'))+
+ `<div class="grid2"><div class="stack"><div class="card">
+  <div class="label">CORPUS FILTER</div>
+  <div class="row">${['All docs',...DOCS].map(d=>`<button class="toggle ${r.docFilter===d?'on':''}" data-doc="${esc(d)}">${esc(d)}</button>`).join('')}</div>
+  <div class="label" style="margin-top:18px">QUESTION</div>
+  <textarea id="q" rows="2">${esc(r.q)}</textarea>
+  ${QUESTIONS.map((q,i)=>`<button class="sample" data-q="${i}">Sample ${i+1} · ${esc(q)}</button>`).join('')}
+  <div class="row" style="margin-top:14px"><button class="btn" id="runRag">▶ Run retrieval + rerank</button><button class="btn2" id="code">${r.code?'Hide code':'Show code'}</button></div>
+  ${r.code?`<pre class="mono">${esc(RAG_CODE)}</pre>`:''}
+ </div>${trace}</div>
+ <div class="stack"><div class="card"><h3>⚡ Eval panel</h3>
+  <p class="muted" style="font-size:12px;margin-top:6px">Placeholder targets — replace with numbers from a real eval run.</p>
+  <div class="grid3" style="grid-template-columns:repeat(3,1fr);margin-top:12px">${[['Recall@5','—','target ≥ 80%'],['Precision@3','—','target'],['Latency','—','p50']].map(([a,b,c])=>`<div style="background:var(--surface2);border-radius:12px;padding:10px;text-align:center"><div class="muted" style="font-size:11px">${a}</div><div style="font-size:20px;font-weight:700">${b}</div><div class="dim" style="font-size:10px">${c}</div></div>`).join('')}</div>
+  <div style="margin-top:16px;font-size:12px">Before rerank <span class="dim">(not measured)</span></div><div class="bar"><div style="width:0;background:#5A6A5E"></div></div>
+  <div style="font-size:12px">After rerank <span class="dim">(not measured)</span></div><div class="bar"><div style="width:0;background:var(--green)"></div></div>
+ </div>
+ <div class="card"><button id="how" style="width:100%;display:flex;justify-content:space-between;font-weight:700">How it works <span>${r.how?'▾':'▸'}</span></button>
+  ${r.how?`<ul class="muted" style="margin:10px 0 0;padding-left:18px;line-height:1.7">
+   <li><b style="color:#fff">Chunking:</b> ~3,000 characters with overlap so offer terms stay in one chunk.</li>
+   <li><b style="color:#fff">Embeddings:</b> an embedding model (e.g. Voyage) into a vector store (e.g. Chroma). AEP holds profiles, not the vectors.</li>
+   <li><b style="color:#fff">Search:</b> top 5 by similarity.</li>
+   <li><b style="color:#fff">Rerank:</b> Claude picks the 3 most relevant passages.</li>
+   <li><b style="color:#fff">Eval:</b> labeled Q&As, re-run on every corpus change.</li></ul>`:''}
+ </div></div></div>`;
+}
+function bindRag(){
+ const r=S.rag;
+ document.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{r.docFilter=b.dataset.doc;render();});
+ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{r.q=QUESTIONS[+b.dataset.q];r.phase='idle';render();});
+ $('#q').oninput=(e)=>{r.q=e.target.value;if(r.phase!=='idle'){r.phase='idle';}};
+ $('#q').onchange=()=>render();
+ $('#runRag').onclick=async()=>{r.phase='retrieving';render();await sleep(650);r.phase='reranking';render();await sleep(650);r.phase='done';render();};
+ $('#code').onclick=()=>{r.code=!r.code;render();};
+ $('#how').onclick=()=>{r.how=!r.how;render();};
+}
+
+// ---------- Pipeline ----------
+function workers(){
+ const p=S.pipe, b=p.brief, footer=p.sample==='footer', token=p.sample==='token';
+ const tokenFailed = token && p.stage<5; // fixed after the retry
+ return [
+  {name:'Worker 1 · Copy & Brand',checks:[{l:'Subject matches offer + dates',ok:true,e:`Subject: “${b.subject}”`},{l:'Brand voice',ok:true,e:'Tone matches Kestrel Rewards style guide'},{l:'CTA present + linked',ok:true,e:'CTA → rewards offer page'}]},
+  {name:'Worker 2 · Personalization & Data',checks:[{l:'firstName token valid',ok:!tokenFailed,e:tokenFailed?'Raw token {{firstName}} found — no fallback':'Token resolves; fallback “Hi there,” present'},{l:'AEP segment exists',ok:true,e:`Segment: ${b.audience}`},{l:'Salesforce sync fresh',ok:true,e:'Salesforce contact sync — 12 min ago'}]},
+  {name:'Worker 3 · Compliance & Approvals',checks:[{l:'Compliance footer present',ok:!footer,e:footer?'Footer missing — no offer terms / opt-out':'Footer includes offer terms + opt-out'},{l:'Offer terms + expiry',ok:!footer,e:footer?'Expiry not stated in footer':'Offer terms + expiry present'},{l:'Opt-out link works',ok:!footer,e:footer?'Opt-out link not found':'Opt-out → preference centre'}]}
+ ];
+}
+function renderPipe(){
+ const p=S.pipe, b=p.brief, s=SAMPLES.find(x=>x.id===p.sample);
+ const tone=s.verdict.includes('REJECT')?'red':s.verdict.includes('RETRY')?'amber':'green';
+ const ws=workers();
+ const judgeTxt = p.stage===0?'The judge waits for all three workers. No verdict without evidence.':
+  p.sample==='footer'?'Two workers pass, but Compliance is a hard gate. A missing footer means missing offer terms and opt-out, which copy edits cannot fix. Verdict: REJECT.':
+  p.sample==='token'?'Worker 2 found a raw token. Rather than reject, the judge ordered one retry with a defined fix (fallback “Hi there,”). Worker 2 re-checked and passed. Verdict: RETRY → APPROVE.':
+  'All workers pass with evidence: offer terms, fallback, footer and segment verified. Verdict: APPROVE, pending human approval.';
+ const vBg={red:'background:#2A1212;border-color:#5A2222',amber:'background:#2A210C;border-color:#5A4218',green:'background:#0E1F15;border-color:#2A5A3A'}[tone];
+ const payload=JSON.stringify({name:b.name,subject:b.subject,audience:b.audience,channel:b.channel,qaScore:s.score,verdict:s.verdict,status:'AWAITING_HUMAN_APPROVAL'},null,2);
+ return header('Multi-Agent QA Pipeline','Planner → 3 workers in parallel → Judge → human approval → Campaign V8. Each check shows its evidence. Verdicts and scores are scripted per sample.',pill('amber','SIMULATED'))+
+ `<div class="row flow" style="margin-bottom:16px"><span class="node">Planner</span>→<span class="node">3 Workers</span>→<span class="node">Judge</span>→<span class="node">Human approval</span>→<span class="node" style="background:#12361F;border-color:#2A5A3A;color:#7DFFA8">Campaign V8</span></div>
+ <div class="grid-brief"><div class="card"><h3 style="margin-bottom:14px">Campaign brief</h3>
+  ${[['name','Campaign name'],['subject','Subject line']].map(([k,l])=>`<label style="display:block;margin-bottom:10px">${l}<input data-f="${k}" value="${esc(b[k])}" style="margin-top:4px"></label>`).join('')}
+  <label style="display:block;margin-bottom:10px">Offer details<textarea data-f="offer" rows="3" style="margin-top:4px">${esc(b.offer)}</textarea></label>
+  <label style="display:block;margin-bottom:10px">Audience (AEP segment)<input data-f="audience" value="${esc(b.audience)}" style="margin-top:4px"></label>
+  <label style="display:block">Channel<select data-f="channel" style="margin-top:4px">${['Email','Push via AJO','Email + Push via AJO'].map(o=>`<option ${o===b.channel?'selected':''}>${o}</option>`).join('')}</select></label>
+  <div class="row" style="margin-top:14px">${SAMPLES.map(x=>`<button class="toggle ${p.sample===x.id?'on':''}" data-sample="${x.id}">${esc(x.label)}</button>`).join('')}</div>
+  <p class="dim" style="font-size:11px;margin-top:8px">The outcome follows the selected sample, not your edits to the brief.</p>
+  <button class="btn" id="runPipe" style="width:100%;margin-top:12px" ${p.running?'disabled':''}>▶ ${p.running?'Pipeline running…':'Run pipeline'}</button>
+  ${p.stage>=7?`<div class="verdict" style="${vBg}"><div class="row" style="justify-content:space-between"><b>Verdict: ${esc(s.verdict)}</b><span style="font-size:22px;font-weight:900">${s.score}<span class="muted" style="font-size:13px">/100</span></span></div>
+   <p class="muted" style="font-size:12px;margin-top:4px">${p.sample==='token'?'Fixed in one retry by Worker 2.':p.sample==='footer'?'Blocked by Compliance — do not send.':'Ready for human approval in Campaign V8.'}</p></div>
+   <div class="row" style="margin-top:10px"><button class="btn2" id="copyAudit" style="flex:1">Copy audit trail</button><button class="btn2" id="payload" style="flex:1">${p.payload?'Hide payload':'Show Campaign V8 payload'}</button></div>
+   ${p.payload?`<pre class="mono">POST /campaign-v8/deliveries  (example shape)\n${esc(payload)}</pre>`:''}`:''}
+ </div>
+ <div class="stack"><div class="card"><div class="row" style="justify-content:space-between"><h3>Live log</h3>${p.running?pill('amber','RUNNING'):p.stage>=7?pill('green','DONE'):pill('grey','IDLE')}</div>
+   <div class="log mono">${p.log.length?p.log.map(l=>`<div style="overflow-wrap:anywhere">${esc(l)}</div>`).join(''):'<span class="dim">Press Run pipeline — planner, workers and judge log here.</span>'}</div></div>
+  <div class="grid3">${ws.map(w=>{const all=w.checks.every(c=>c.ok);return `<div class="card" style="${p.stage>=2?'':'opacity:.5'}"><div class="row" style="justify-content:space-between"><b style="font-size:13px">${esc(w.name)}</b>${p.stage>=2?(all?'<span class="g">✓</span>':'<span class="r">✕</span>'):''}</div>
+   ${w.checks.map(c=>`<div style="font-size:12px;margin-top:10px"><span class="${c.ok?'g':'r'}">${c.ok?'✓':'✕'}</span> <b>${esc(c.l)}</b><div class="muted" style="margin-left:16px;overflow-wrap:anywhere">${esc(c.e)}</div></div>`).join('')}</div>`;}).join('')}</div>
+  <div class="card" style="border-left:4px solid var(--amber)"><div class="row"><b>Judge</b>${p.stage>=3?pill(tone,p.stage>=7?s.verdict:(p.sample==='token'?'RETRY':s.verdict)):pill('grey','WAITING')}</div><p class="muted" style="margin-top:8px">${esc(judgeTxt)}</p></div>
+  ${p.audit?`<div class="card"><b style="font-size:12px">Audit trail</b><pre class="mono">${esc(p.audit)}</pre></div>`:''}
+ </div></div>`;
+}
+function bindPipe(){
+ const p=S.pipe;
+ document.querySelectorAll('[data-f]').forEach(el=>el.oninput=(e)=>{p.brief[el.dataset.f]=e.target.value;});
+ document.querySelectorAll('[data-sample]').forEach(b=>b.onclick=()=>{if(p.running)return;const s=SAMPLES.find(x=>x.id===b.dataset.sample);Object.assign(p,{sample:s.id,brief:{...s},stage:0,log:[],audit:'',payload:false});render();});
+ $('#runPipe').onclick=runPipe;
+ if($('#copyAudit'))$('#copyAudit').onclick=()=>copy(p.audit,'Audit trail copied');
+ if($('#payload'))$('#payload').onclick=()=>{p.payload=!p.payload;render();};
+}
+async function runPipe(){
+ const p=S.pipe; if(p.running)return;
+ const s=SAMPLES.find(x=>x.id===p.sample), b=p.brief;
+ Object.assign(p,{running:true,stage:0,log:[],audit:'',payload:false});
+ const step=async(stage,msg,ms)=>{p.stage=stage;p.log.push(msg);render();await sleep(ms);};
+ await step(1,`[Planner] Plan created for “${b.name}” — 3 workers, channel: ${b.channel}.`,900);
+ await step(2,'[Workers] 3 workers running in parallel — Copy, Personalization, Compliance.',1100);
+ if(p.sample==='token'){
+  await step(3,'[Judge] RETRY — Worker 2 failed: raw {{firstName}} token. Sending back with fallback fix.',1000);
+  await step(4,'[Retry] Worker 2 applied fallback “Hi there,” when firstName is missing. Re-running Worker 2.',1000);
+  await step(5,'[Workers] Worker 2 re-check passed — token + fallback verified.',800);
+  await step(6,`[Judge] APPROVE after 1 retry. QA score ${s.score}/100.`,500);
+ } else if(p.sample==='footer'){
+  await step(3,'[Judge] REJECT — Worker 3 failed: compliance footer missing. Human review required.',800);
+  await step(6,`[Judge] Final verdict: REJECT. QA score ${s.score}/100.`,400);
+ } else {
+  await step(3,'[Judge] APPROVE — all workers pass. No retry needed.',800);
+  await step(6,`[Judge] Final verdict: APPROVE. QA score ${s.score}/100.`,400);
+ }
+ const ws=workers(); const res=(i)=>ws[i].checks.every(c=>c.ok)?'PASS':'FAIL';
+ p.audit=`AUDIT TRAIL — ${b.name}  (simulated run)
+Delivery: KR-${p.sample.toUpperCase()}-1042
+Subject: ${b.subject}
+Audience: ${b.audience} | Channel: ${b.channel}
+Planner: plan created, 3 workers assigned
+Worker 1 Copy & Brand: ${res(0)}
+Worker 2 Personalization & Data: ${p.sample==='token'?'FAIL → RETRY → PASS (fallback “Hi there,”)':res(1)}
+Worker 3 Compliance & Approvals: ${p.sample==='footer'?'FAIL — footer missing':res(2)}
+Judge: ${s.verdict} | QA score ${s.score}/100
+Human approval: ${s.verdict.includes('APPROVE')?'Marketing Lead — pending in Campaign V8':'Required before any resend'}`;
+ p.stage=7;p.running=false;render();
+}
+
+// ---------- Browser ----------
+function goalIndex(){return GOALS.findIndex(g=>g.goal===S.br.goal);}
+function viewport(view){
+ if(view==='idle')return `<div class="vp-center dim">Browser viewport — press Run agent to start the trace.</div>`;
+ if(view==='404')return `<div class="vp-center"><div><div style="font-size:44px;font-weight:700">404</div><p class="muted">Page not found — the agent retries with an alternative search.</p></div></div>`;
+ if(view==='search'||view==='search2')return `<div style="padding:16px"><div style="background:#fff;color:#000;border-radius:99px;padding:8px 16px">Kestrel Rewards ${view==='search2'?'fuel offer terms':'10c off fuel offer'}</div>${[1,2].map(i=>`<div style="background:#1A2420;border-radius:10px;padding:12px;margin-top:12px"><div style="color:#5AA8FF;text-decoration:underline">kestrel.example/rewards ${i===1?'— Offer page':'— Terms'}</div><p class="muted" style="font-size:12px;margin-top:4px">Rewards fuel offer — 10¢/L off, max 40L. Activate in the app.</p></div>`).join('')}</div>`;
+ if(view==='links')return `<div style="padding:16px">${['Offer page ✓','Terms ✓','Activate Offer ✓','Old offer link — 404 ✕','Preference centre ✓','Store locator ✓'].map(t=>`<div class="mono" style="background:#1A2420;border-radius:6px;padding:8px 12px;font-size:12px;margin-bottom:6px">${t}</div>`).join('')}</div>`;
+ if(view==='landing'||view==='offer')return `<div style="padding:20px"><div class="a" style="font-size:11px;letter-spacing:.1em">KESTREL FUEL CO. · REWARDS</div><h3 style="font-size:22px;margin-top:8px">10¢ off fuel — Kestrel Rewards members only</h3><button class="cta">Claim 10¢ Off</button><p class="muted" style="font-size:12px;margin-top:14px">Jul 14–20 · Max 40L · Terms apply</p></div>`;
+ if(view==='unit1')return `<div style="padding:16px"><div style="border:2px solid var(--green);border-radius:12px;padding:16px;background:#0E1F15"><div class="row" style="justify-content:space-between"><b>Unit 1 · Fuel offer</b><span class="g" style="font-size:12px">● CTA FOUND</span></div><p class="muted" style="margin-top:8px">10¢/L off fuel · Max 40L · Jul 14–20</p><button class="cta">Activate Offer</button></div></div>`;
+ return `<div class="vp-center"><div class="scan"></div><div><div class="g" style="font-size:36px">✓</div><h3>Goal verified</h3><p class="muted" style="font-size:12px">Screenshot captured · evidence saved to trace</p></div></div>`;
+}
+function renderBrowser(){
+ const b=S.br, gi=goalIndex(), trace=gi>=0?TRACES[gi]:null, view=trace&&b.step>0?trace[b.step-1].view:'idle';
+ const evidence = gi===0?['Offer terms verified: 10¢/L, max 40L, Jul 14–20','CTA “Activate Offer” found','Step-3 failure recovered via alternative search']:
+   gi===1?['Subject line matches the Campaign V8 proof','CTA “Claim 10¢ Off” found above the fold','Navigation completed without retry']:
+   ['Main CTA and offer terms verified','1 broken link flagged: /rewards/old-offer (404)','Navigation completed without retry'];
+ return header('Browser Agent — Goal-Driven Verification','The agent searches, navigates, scrolls, verifies, then stops. Max 8 steps; a failed step triggers one alternative search instead of looping. Traces are scripted per preset goal.',pill('amber','SIMULATED'))+
+ `<div class="card" style="margin-bottom:16px"><div class="label">GOAL</div><input id="goal" value="${esc(b.goal)}">
+  ${GOALS.map((g,i)=>`<button class="sample" data-goal="${i}" style="${b.goal===g.goal?'border-color:var(--green);color:#fff':''}">${esc(g.goal)} · ${esc(g.note)}</button>`).join('')}
+  <div class="row" style="margin-top:14px"><button class="btn" id="runBr" ${b.running||!trace?'disabled':''}>▶ ${b.running?'Agent running…':'Run agent'}</button>
+  <span class="mono muted" style="font-size:12px">${trace?'Stop: goal verified OR 8 steps':'Custom goals have no scripted trace in this demo — pick a preset.'}</span></div></div>
+ <div class="grid-browser"><div class="card"><h3>Step trace</h3>
+  ${trace?trace.map((t,i)=>{const done=i<b.step,cur=i===b.step-1;const icon=t.status==='PASS'?'<span class="g">✓</span>':t.status==='WARN'?'<span class="a">⚠</span>':'<span class="r">✕</span>';
+   return `<div class="item ${cur?'cur':done?'':'todo'}"><span class="mono g" style="width:26px">${String(i+1).padStart(2,'0')}</span><div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><b style="font-size:13px">${esc(t.action)}</b><span class="mono muted" style="font-size:11px">${t.time}</span></div><p class="muted" style="font-size:12px;margin-top:4px;overflow-wrap:anywhere">${esc(t.detail)}</p></div>${done?icon:''}</div>`;}).join(''):'<p class="muted" style="margin-top:10px">No trace for a custom goal.</p>'}
+ </div><div class="stack"><div class="card" style="padding:0;overflow:hidden"><div class="row" style="padding:10px 14px;border-bottom:1px solid var(--line)"><span style="width:10px;height:10px;border-radius:50%;background:#FF5A5A"></span><span style="width:10px;height:10px;border-radius:50%;background:#FFB020"></span><span style="width:10px;height:10px;border-radius:50%;background:#2EE66B"></span><span class="mono muted" style="font-size:11px;margin-left:6px">kestrel.example / rewards — viewport</span></div><div class="viewport">${viewport(view)}</div></div>
+  ${b.done?`<div class="card"><h3>Evidence</h3>${evidence.map(e=>`<div style="margin-top:8px"><span class="g">✓</span> ${esc(e)}</div>`).join('')}<button class="btn2" id="exportTrace" style="width:100%;margin-top:14px">Export trace</button></div>`:''}
+ </div></div>`;
+}
+function bindBrowser(){
+ const b=S.br, reset=()=>Object.assign(b,{step:0,log:[],done:false});
+ $('#goal').oninput=(e)=>{b.goal=e.target.value;reset();};
+ $('#goal').onchange=()=>render();
+ document.querySelectorAll('[data-goal]').forEach(x=>x.onclick=()=>{if(b.running)return;b.goal=GOALS[+x.dataset.goal].goal;reset();render();});
+ $('#runBr').onclick=async()=>{
+  const gi=goalIndex(); if(b.running||gi<0)return; const t=TRACES[gi];
+  Object.assign(b,{running:true,step:0,log:[],done:false});
+  for(let i=0;i<t.length;i++){b.step=i+1;b.log.push(`Step ${i+1} · ${t[i].action} — ${t[i].status} · ${t[i].time}`);render();await sleep(750);}
+  b.done=true;b.running=false;render();
+ };
+ if($('#exportTrace'))$('#exportTrace').onclick=()=>copy(`BROWSER TRACE (simulated) — ${b.goal}\n${b.log.join('\n')}\nStop: goal verified.`,'Trace copied');
+}
+
+// ---------- Architecture ----------
+const DEMO_STEPS=['Run the RAG on the fallback question — show the rerank reorder','Run the footer sample — show the judge REJECT with evidence','Run the token sample — show the retry loop fixing the fallback','Run the browser agent — show the step-3 failure and retry','Open Architecture — walk operator → Claude → RAG → agents → Campaign V8','End on the Resume Kit and say plainly which parts are prototypes'];
+function renderArch(){
+ const box=(arr)=>`<div class="arch">${arr.map((x,i)=>`<div><b style="font-size:13px">${x[0]}</b><div class="muted" style="font-size:11px;margin-top:4px">${x[1]}</div></div>${i<arr.length-1?'<span class="g">→</span>':''}`).join('')}</div>`;
+ return header('Architecture — One Stack, Three Prototypes','Claude reasons, RAG grounds it in campaign docs, the agent graph runs QA, Campaign V8 / AJO execute, Salesforce syncs, and every run leaves logs and evals.',pill('green','TARGET DESIGN'))+
+ `<div class="card" style="overflow-x:auto"><div style="min-width:720px">${box([['Operator','Campaign team'],['Claude','Reasoning'],['RAG','Vector store + docs'],['LangGraph','Planner → workers → judge']])}<div class="g" style="text-align:center;margin:8px 0">↓</div>${box([['Campaign V8 / AJO','Execution'],['Salesforce','CRM sync'],['Logs / evals','Traces + Recall@5']])}<p class="muted" style="text-align:center;font-size:12px;margin-top:14px">Human approval sits between the judge and Campaign V8 for every live send.</p></div></div>
+ <div class="grid2" style="grid-template-columns:1fr 1fr;margin-top:16px"><div class="card"><h3>Repo structure</h3><pre class="mono" style="line-height:1.9">campaign-ai-lab/
+├─ /rag                 # campaign knowledge RAG
+│  ├─ chunk.py
+│  ├─ vector_store.py
+│  └─ rerank.py         # Claude reranker
+├─ /multi-agent         # QA pipeline
+│  ├─ planner.py
+│  ├─ workers.py        # copy · data · compliance
+│  └─ judge.py          # APPROVE / REJECT / RETRY
+├─ /browser-agent       # goal-driven verification
+│  ├─ agent.py          # max 8 steps, STOP logic
+│  └─ traces/
+├─ /evals               # labeled Q&As + seeded defects
+└─ /docs</pre></div>
+ <div class="card"><h3>What to demo in an interview</h3>${DEMO_STEPS.map((d,i)=>`<label class="item" style="cursor:pointer"><input type="checkbox" data-demo="${i}" ${S.demo.has(i)?'checked':''} style="width:16px;height:16px;accent-color:#2EE66B;margin-top:2px"><span>${esc(d)}</span></label>`).join('')}<p class="muted" style="font-size:12px;margin-top:10px">${S.demo.size} of ${DEMO_STEPS.length} demo steps ticked.</p></div></div>`;
+}
+function bindArch(){document.querySelectorAll('[data-demo]').forEach(c=>c.onchange=()=>{const i=+c.dataset.demo;S.demo.has(i)?S.demo.delete(i):S.demo.add(i);render();});}
+
+// ---------- Resume ----------
+function renderResume(){
+ return header('Resume Kit — Copy, Paste, Defend','Bullets describe what was prototyped. Add a number only after you have measured it on a real run.',pill('green','HONEST VERSION'))+
+ `<div class="grid3">${BULLETS.map((t,i)=>`<div class="card" style="display:flex;flex-direction:column"><div class="mono g" style="font-size:11px">BULLET ${i+1}</div><p style="margin-top:8px;flex:1;line-height:1.6">${esc(t)}</p><button class="btn2" data-bullet="${i}" style="margin-top:14px">Copy bullet</button></div>`).join('')}</div>
+ <h2 style="font-size:20px;margin:30px 0 12px">GitHub README outlines</h2>
+ <div class="grid3">${READMES.map((r,i)=>`<div class="card"><b>${esc(r.title)}</b><p class="muted" style="margin-top:8px;line-height:1.6">${esc(r.body)}</p><button class="g" data-readme="${i}" style="margin-top:12px;font-weight:700;font-size:12px">Copy outline</button></div>`).join('')}</div>
+ <h2 style="font-size:20px;margin:30px 0 12px">Interview Q&As</h2>
+ ${INTERVIEW.map((x,i)=>`<div class="card" style="margin-bottom:10px"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><span class="mono g">Q${i+1}</span><div><b style="font-size:15px">${esc(x.q)}</b><p class="muted" style="margin-top:6px;line-height:1.6">${esc(x.a)}</p></div></div></div>`).join('')}
+ <div class="card row" style="justify-content:space-between;margin-top:20px"><div style="flex:1;min-width:240px"><b>One-line pitch</b><p class="muted" style="margin-top:4px">“${esc(PITCH)}”</p></div><button class="btn" id="pitch">Copy pitch</button></div>`;
+}
+function bindResume(){
+ document.querySelectorAll('[data-bullet]').forEach(b=>b.onclick=()=>copy(BULLETS[+b.dataset.bullet],`Bullet ${+b.dataset.bullet+1} copied`));
+ document.querySelectorAll('[data-readme]').forEach(b=>b.onclick=()=>{const r=READMES[+b.dataset.readme];copy(`${r.title}\n${r.body}`,'README outline copied');});
+ $('#pitch').onclick=()=>copy(PITCH,'Pitch copied');
+}
+
+// ---------- render ----------
+const VIEWS={rag:[renderRag,bindRag],pipeline:[renderPipe,bindPipe],browser:[renderBrowser,bindBrowser],architecture:[renderArch,bindArch],resume:[renderResume,bindResume]};
+function render(){
+ const active=document.activeElement, id=active&&active.id, pos=active&&active.selectionStart, field=active&&active.dataset&&active.dataset.f;
+ renderNav(); const [r,b]=VIEWS[S.tab]; $('#view').innerHTML=r(); b();
+ const again = id?document.getElementById(id):field?document.querySelector(`[data-f="${field}"]`):null;
+ if(again&&again.focus){again.focus();try{again.setSelectionRange(pos,pos);}catch{}}
+}
+render();
+</script>
+</body>
+</html>
