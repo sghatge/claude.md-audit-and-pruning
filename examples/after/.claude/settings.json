@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["Bash(python3 scripts/check_templates.py *)"],
+    "deny": ["Edit(./exports/production/**)", "Read(./.env)"]
+  }
+}
